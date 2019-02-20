@@ -1,9 +1,9 @@
 QEMU is a machine emulator. QEMU allows a full system, a CPU architecture with all its peripherals, to be emulated on a different CPU architecture. One of its popular uses is as Android Emulator for Android SDK. DECAF modifies QEMU code to include VMI, taint analysis, callback mechanism through binary instrumentation and instruction logging. 
 QEMU is a dynamic translator; it translates the guest code step by step at the run time. Figure 1 shows the general structure of QEMU. Simplifying the process, the following steps will be conducted:
-* QEMU reads a block of the guest code and then it translates the code to an intermediate language. The translated code is put in a code cache
-* QEMU interprets the translated code. The interpretation is necessary because the translation is generic. The interpretation, on the other hand, is based on the host architecture. We further explain this in Block interpretation.
-* Qemu executes the guest code up to the end of the block and then control is transferred back to the emulation manager
-* The emulation manager checks to see if the next block is previously translated. It does so by checking the Address Lookup Table (ALT) that its entries show the translated address of the branch targets i.e. the jump address for the next block. If ALT does not have an entry for the new block, it again goes to (1). Otherwise, it jumps to the translated block in the code cache. We further explain this in Block chaining and patching.
+1. * QEMU reads a block of the guest code and then it translates the code to an intermediate language. The translated code is put in a code cache
+2. * QEMU interprets the translated code. The interpretation is necessary because the translation is generic. The interpretation, on the other hand, is based on the host architecture. We further explain this in Block interpretation.
+3. * Qemu executes the guest code up to the end of the block and then control is transferred back to the emulation manager
+4. * The emulation manager checks to see if the next block is previously translated. It does so by checking the Address Lookup Table (ALT) that its entries show the translated address of the branch targets i.e. the jump address for the next block. If ALT does not have an entry for the new block, it again goes to (1). Otherwise, it jumps to the translated block in the code cache. We further explain this in Block chaining and patching.
 ![](../blob/master/docs/fig1.png?raw=true)
 
 **Figure 1.** QEMU execution structure
