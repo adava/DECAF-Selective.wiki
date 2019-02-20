@@ -59,34 +59,158 @@ tb_ret_addr in the above code is a pointer that points to the epilogue address. 
 After the epilogue execution, the control is transferred back to the cpu-exec loop through the “ret” instruction. Note that a call to tcg_qemu_tb_exec, which is indeed a call to the prologue, would store the return address so the “ret” instruction will transfer the control the instruction next to tcg_qemu_tb_exec.
 The prologue and the epilogue are constantly inserted in the beginning every code buffer through the initialization phase by tcg_prologue_init function. This function calls tcg_target_qemu_prologue function that does both the prologue and the epilogue insertion. The code is shown below. Note that generally an epilogue and a prologue are part of an architecture calling convention and automatically generated for any compiled code with a compiler. However, since Qemu is doing inline translation and interpretation, we must handle Epilogue and Prologue generation.            
 
-`static void tcg_target_qemu_prologue(TCGContext *s) `        
-`{`      
-    `int i, frame_size, push_size, stack_addend;`      
-    `/* TB prologue */`           
-    `/* Reserve some stack space, also for TCG temps.  */`              
-    `push_size = 1 + ARRAY_SIZE(tcg_target_callee_save_regs);`          
-    `push_size *= TCG_TARGET_REG_BITS / 8;`              
+	static void tcg_target_qemu_prologue(TCGContext *s) 
+	{
+	    int i, frame_size, push_size, stack_addend;
 
-    `frame_size = push_size + TCG_STATIC_CALL_ARGS_SIZE +`            
-        `CPU_TEMP_BUF_NLONGS * sizeof(long);`                
-    `frame_size = (frame_size + TCG_TARGET_STACK_ALIGN - 1) & //aligning`            
-        `~(TCG_TARGET_STACK_ALIGN - 1);`             
-    `stack_addend = frame_size - push_size;`               
-    `tcg_set_frame(s, TCG_REG_CALL_STACK, TCG_STATIC_CALL_ARGS_SIZE,                  CPU_TEMP_BUF_NLONGS * sizeof(long));`                
+	    /* TB prologue */
 
-    `/* Save all callee saved registers.  */`           
-    `for (i = 0; i < ARRAY_SIZE(tcg_target_callee_save_regs); i++) { `             
-        `tcg_out_push(s, tcg_target_callee_save_regs[i]);    }`              
+	    /* Reserve some stack space, also for TCG temps.  */
+	    push_size = 1 + ARRAY_SIZE(tcg_target_callee_save_regs);
+	    push_size *= TCG_TARGET_REG_BITS / 8;
 
-    `tcg_out_addi(s, TCG_REG_ESP, -stack_addend);    tcg_out_mov(s, TCG_TYPE_PTR, TCG_AREG0, tcg_target_call_iarg_regs[0]);`                
+	    frame_size = push_size + TCG_STATIC_CALL_ARGS_SIZE +
+		CPU_TEMP_BUF_NLONGS * sizeof(long);
+	    frame_size = (frame_size + TCG_TARGET_STACK_ALIGN - 1) & //aligning
+		~(TCG_TARGET_STACK_ALIGN - 1);
+	    stack_addend = frame_size - push_size;
+	    tcg_set_frame(s, TCG_REG_CALL_STACK, TCG_STATIC_CALL_ARGS_SIZE,                  CPU_TEMP_BUF_NLONGS * sizeof(long));
 
-    `/* jmp *tb.  */`              
-    `tcg_out_modrm(s, OPC_GRP5, EXT5_JMPN_Ev, tcg_target_call_iarg_regs[1]);    /* TB epilogue */`          
-    `tb_ret_addr = s->code_ptr; `            
-    `tcg_out_addi(s, TCG_REG_CALL_STACK, stack_addend); `             
+	    /* Save all callee saved registers.  */
+	    for (i = 0; i < ARRAY_SIZE(tcg_target_callee_save_regs); i++) { 
+		tcg_out_push(s, tcg_target_callee_save_regs[i]);    }
 
-    `for (i = ARRAY_SIZE(tcg_target_callee_save_regs) - 1; i >= 0; i--) { //sina: Poping back the register contents.`              
-        `tcg_out_pop(s, tcg_target_callee_save_regs[i]);`            
-    `}`               
-    `tcg_out_opc(s, OPC_RET, 0, 0, 0);`          
-`}`             
+	    tcg_out_addi(s, TCG_REG_ESP, -stack_addend);    tcg_out_mov(s, TCG_TYPE_PTR, TCG_AREG0, tcg_target_call_iarg_regs[0]);
+
+	    /* jmp *tb.  */
+	    tcg_out_modrm(s, OPC_GRP5, EXT5_JMPN_Ev, tcg_target_call_iarg_regs[1]);    /* TB epilogue */
+	    tb_ret_addr = s->code_ptr; 
+	    tcg_out_addi(s, TCG_REG_CALL_STACK, stack_addend); 
+
+	    for (i = ARRAY_SIZE(tcg_target_callee_save_regs) - 1; i >= 0; i--) { //sina: Poping back the register contents.
+		tcg_out_pop(s, tcg_target_callee_save_regs[i]);
+	    }
+	    tcg_out_opc(s, OPC_RET, 0, 0, 0);
+	}     
+On the other hand, If the architecture is not supported by QEMU, the execution happens by reading the tcg block instructions one by one and executing them. Note that unlike the former, the execution is not transferred to the binary block and happens in the tcg_qemu_tb_exec function in the tci.c file. Below is an example of an instruction execution:
+
+	unsigned long tcg_qemu_tb_exec(CPUState *cpustate, uint8_t *tb_ptr)
+	{	…
+		for (;;) {
+
+			switch (opc) {
+				…
+				TCGOpcode opc = tb_ptr[0];
+				…
+				switch (opc) {
+					…
+					case INDEX_op_mov_i32:
+					    t0 = *tb_ptr++;
+					    t1 = tci_read_r32(&tb_ptr);
+					    tci_write_reg32(t0, t1);
+					    break;
+					…
+				}
+			}
+		}
+	}  
+
+## Return to the emulation manager
+To return to Qemu after executing one block, we add a jump at the end of the block. This is done, among other, in gen_eob that is inserted at the end of code translation in gen_intermediate_code (see Block chaining and patching). Specifically, gen_eob is inserted after every instruction that marks end of a block for instance a jmp or a call instruction.
+The trace from cpu_exec to the important functions discussed in the previous few sections is shown in Figure 8.
+![](../blob/master/docs/fig8.png?raw=true)
+
+**Figure 8.** main trace for block translation and interpretation
+
+## Chaining
+After we translate a block, we patch the previous block to jump to this block directly. This is done in tb_add_jump function that is called after block translation in cpu_exec. tb_add_jump adds just a pointer to the next block for the previous translation block object. This means the cache code is not yet patched to reflect this effect. This is probably because patching the cache code is delayed until the next time that there is an actual control transfer from the previous block to its next, if any. Another hypothesis is that we avoid such patching because it is too costly. The reason is that we can not directly write to the code cache (it is write protected) and we have to invalidate the page and rewrite the whole code cache again.
+
+## Interrupt and exception handling 
+Faults, I/O requests and exceptions are all handled in the cpu_exec function. Note that this function is the entry point after every jump back to the QEMU; for instance, when a block reaches its end and its next block is not yet chained or translated. In the beginning of this function, generated I/O requests, faults or exceptions are handled. The for loop of this function starts with a setjmp. This ensures that every fault will be redirected to the same loop through a longjmp. Afterwards, before translation, interpretation or guest execution, QEMU serves the pending exceptions and interrupts. Below is a highlight of the code:
+
+	int cpu_exec(CPUState *env)
+	{
+	…
+	for(;;) {
+	    if (setjmp(env->jmp_env) == 0) { 
+		/* if an exception is pending, we execute it here */
+		if (env->exception_index >= 0) {
+			….
+		}
+		else {
+		….
+
+		            do_interrupt(env);
+		            env->exception_index = -1;
+		…
+		for(;;) {
+	   	 interrupt_request = env->interrupt_request;
+		//logic to handle other interrupt types
+		//block translation, interpretation, execution and chaining
+	}
+
+Note that all user exceptions are served via do_interrupt. The same does not hold for other interrupt types. Depending on the interrupt type cpu_loop_exit, do_smm_enter, do_interrupt_x86_hardirq, or cpu_get_pic_interrupt may be called.
+The reader should note that as mentioned in Hardware emulation section, QEMU instruments the ordinary interrupt handling mechanism of the operating system under analysis. Henceforth, most of the raised exceptions and faults are caused by the instrumented code. The functions that are used to generate exceptions and interrupts are raise_exception_err and raise_interrupt.
+## Qemu memory management and Page fault handling
+In this subsection, we explain in detail one of the Qemu hardware exception handling namely page fault handling. Page fault management in QEMU is important due to several reasons. Firstly, since QEMU is a software emulation (or virtualization), its page fault management is different than an operating system. Secondly, the tainting functionality of DECAF relies on the page fault management mechanism of QEMU.
+QEMU internally implements data structures to resemble TLB cache for the guest. This means there is another level address virtualization in addition to the host address virtualization. Since QEMU has this virtualization, before executing each instruction, the memory addresses to the instruction must be translated to a host understandable address. Qemu memory address translation is directed by inserting an INDEX_op_qemu_[st|ld] operation before each instruction that references a memory address at translation time. At interpretation time, QEMU starts converting a guest address to a host understandable address when seeing an INDEX_op_qemu_[st|ld] instruction.
+**Example:** In order to better understand the process, let’s review an example. Addition, subtract and compare operations in x86 are performed with opcodes within _[0x00…0x3d]_. QEMU uses the same logic to translate these codes (see below code snippet from disas_insn function). 
+
+    case 0x00 ... 0x05:
+    case 0x08 ... 0x0d:
+    case 0x10 ... 0x15:
+    case 0x18 ... 0x1d:
+    case 0x20 ... 0x25:
+    case 0x28 ... 0x2d:
+    case 0x30 ... 0x35:
+    case 0x38 ... 0x3d:
+        {
+		...
+            switch(f) {
+			 case 0:
+				gen_op(s, op, ot, opreg);
+			 ...
+			 case 1:
+				gen_op(s, op, ot, opreg);
+			 ...
+		...
+		}      
+The trace from gen_op, which is responsible for the translation of the above opcodes, lead to the tcg_gen_qemu_ldst_op function that inserts the INDEX_op_qemu_st16 operation on the translation block. Below is the trace to tcg_gen_qemu_ldst_op.
+         
+         disas_insn
+         	gen_op
+         	     gen_op_st_T0_A0
+         		gen_op_st_v
+         			tcg_gen_qemu_st16
+         				tcg_gen_qemu_ldst_op     
+ 
+Note that for a single Add of Sub atomic instruction that performs in memory mode, one INDEX_op_qemu_* instruction will be inserted. Afterwards in the interpretation time, whenever the above operations are observed in the tcg block, a call to the corresponding tcg_out_taint_qemu_[ld|st] is issued that does in turn the address translation. tcg_out_taint_qemu_[ld|st] inserts binary code that either returns the corresponding host address of a guest address or raises a page fault. The call to the page fault handling function is inserted in the code via:
+`tcg_out_calli(s, (tcg_target_long) qemu_ld_helpers[s_bits]);`
+
+The above referenced array is defined as:
+
+         static void *qemu_ld_helpers[4] = {
+             __ldb_mmu,
+             __ldw_mmu,
+             __ldl_mmu,
+             __ldq_mmu,
+         };     
+
+__ldb_mmu can not be found in the code because it is defined through a glue mechanism(see XXX). An interesting reader can see softmmu_template.h, line 94:
+        
+      /* handle all cases except unaligned access which span two pages */      
+      DATA_TYPE REGPARM glue(glue(__ld, SUFFIX), MMUSUFFIX)(target_ulong addr,       
+                                                      int mmu_idx)       
+
+Anyhow, the execution leads to cpu_x86_handle_mmu_fault function at runtime. The full trace is:
+
+    _ldb_mmu()      
+	  tlb_fill()        
+	       cpu_x86_handle_mmu_fault()         
+
+The last function sets env->exception_index inline. However, the actual exception is raised in tlb_fill by a call to raise_exception_err. The trace from this function leads to cpu_loop_exit which in turn makes a longjmp back to the cpu_exec. As mentioned in the beginning of this section, cpu_exec function processes this exception after it takes control of the execution via a call to the do_interrupt. The trace to cpu_loop_exit is as follows:
+
+    tlb_fill
+       raise_exception_err
+            raise_interrupt
+            cpu_loop_exit
