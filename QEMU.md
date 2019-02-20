@@ -11,7 +11,7 @@ QEMU is a dynamic translator; it translates the guest code step by step at the r
 The above description is a simplification of the real emulation process. There are several important notes. First, QEMU must give an illusion that the guest has access to the hardware it requires. This means that QEMU must provide a software way of answering interrupts. Further, the above execution structure should answer interrupts in a timely manner. Second, jumping back and forth to the emulation manager needs some extra works. In particular, before jumping to the emulation, the CPU state must be stored and after returning the state must be restored. Third, QEMU doesn’t directly translate the guest code to the host code. In fact, QEMU uses an intermediate language called TCG and then interprets from this intermediate language to the host code.
 ## Translation and Interpretation Process
 The translation is the task of preparing an intermediate code that can be compiled into different platforms. The intermediates language is called tcg. Tcg instructions in nature are C macros. Figure 2 shows an example of the block translation to the intermediate language. Note that TCG contains only the opcodes for an instruction. While translating (or disassembling), we need to keep the arguments (or variables) in a buffer and load them when interpreting the tcg code.
-![](../blob/master/docs/fig1.png?raw=true)
+![](../blob/master/docs/fig2.png?raw=true)
 
 **Figure 2.** Intermediate translation of a block of guest code
 
