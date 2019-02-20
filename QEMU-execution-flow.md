@@ -46,13 +46,13 @@ A binary code block, or as mentioned in the QEMU code buffer is composed of thre
 After finishing execution, the control is transferred to the epilogue. The jump to the epilogue is inserted at the end of each block. End of a block is denoted by jump like instructions such as jump or call. The tcg instruction that denotes the jump to the epilogue is INDEX_op_exit_tb. Seeing this instruction, the interpreter inserts a jump to the epilogue as below:
 
 		tcg_out_op (…){
-		---
-		switch(opc) {
-		case INDEX_op_exit_tb:
-		    tcg_out_movi(s, TCG_TYPE_PTR, TCG_REG_EAX, args[0]); //sina: the return value in EAX
-		    tcg_out_jmp(s, (tcg_target_long) tb_ret_addr); //sina: note that inserting jump to Epilogue happens here
-		    break;
-		---
+			---
+			switch(opc) {
+			case INDEX_op_exit_tb:
+			    tcg_out_movi(s, TCG_TYPE_PTR, TCG_REG_EAX, args[0]); //sina: the return value in EAX
+			    tcg_out_jmp(s, (tcg_target_long) tb_ret_addr); //sina: note that inserting jump to Epilogue happens here
+			    break;
+			---
 		}
 
 tb_ret_addr in the above code is a pointer that points to the epilogue address. The epilogue does the followings:
