@@ -57,13 +57,12 @@ tb_ret_addr in the above code is a pointer that points to the epilogue address. 
 * Restoring the registers
 * Returning
 After the epilogue execution, the control is transferred back to the cpu-exec loop through the “ret” instruction. Note that a call to tcg_qemu_tb_exec, which is indeed a call to the prologue, would store the return address so the “ret” instruction will transfer the control the instruction next to tcg_qemu_tb_exec.
-The prologue and the epilogue are constantly inserted in the beginning every code buffer through the initialization phase by tcg_prologue_init function. This function calls tcg_target_qemu_prologue function that does both the prologue and the epilogue insertion. The code is shown below. Note that generally an epilogue and a prologue are part of an architecture calling convention and automatically generated for any compiled code with a compiler. However, since Qemu is doing inline translation and interpretation, we must handle Epilogue and Prologue generation.
+The prologue and the epilogue are constantly inserted in the beginning every code buffer through the initialization phase by tcg_prologue_init function. This function calls tcg_target_qemu_prologue function that does both the prologue and the epilogue insertion. The code is shown below. Note that generally an epilogue and a prologue are part of an architecture calling convention and automatically generated for any compiled code with a compiler. However, since Qemu is doing inline translation and interpretation, we must handle Epilogue and Prologue generation.            
+
 `static void tcg_target_qemu_prologue(TCGContext *s) `        
 `{`      
     `int i, frame_size, push_size, stack_addend;`      
-
     `/* TB prologue */`           
-
     `/* Reserve some stack space, also for TCG temps.  */`              
     `push_size = 1 + ARRAY_SIZE(tcg_target_callee_save_regs);`          
     `push_size *= TCG_TARGET_REG_BITS / 8;`              
