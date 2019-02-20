@@ -57,35 +57,29 @@ tb_ret_addr in the above code is a pointer that points to the epilogue address. 
 * Restoring the registers
 * Returning
 After the epilogue execution, the control is transferred back to the cpu-exec loop through the “ret” instruction. Note that a call to tcg_qemu_tb_exec, which is indeed a call to the prologue, would store the return address so the “ret” instruction will transfer the control the instruction next to tcg_qemu_tb_exec.
-The prologue and the epilogue are constantly inserted in the beginning every code buffer through the initialization phase by tcg_prologue_init function. This function calls tcg_target_qemu_prologue function that does both the prologue and the epilogue insertion. The code is shown below. Note that generally an epilogue and a prologue are part of an architecture calling convention and automatically generated for any compiled code with a compiler. However, since Qemu is doing inline translation and interpretation, we must handle Epilogue and Prologue generation.            
+The prologue and the epilogue are constantly inserted in the beginning every code buffer through the initialization phase by tcg_prologue_init function. This function calls tcg_target_qemu_prologue function that does both the prologue and the epilogue insertion. The code is shown below. Note that generally an epilogue and a prologue are part of an architecture calling convention and automatically generated for any compiled code with a compiler. However, since Qemu is doing inline translation and interpretation, we must handle Epilogue and Prologue generation.
+                      
 		static void tcg_target_qemu_prologue(TCGContext *s) 
 		{
 		    int i, frame_size, push_size, stack_addend;
-
 		    /* TB prologue */
-
 		    /* Reserve some stack space, also for TCG temps.  */
 		    push_size = 1 + ARRAY_SIZE(tcg_target_callee_save_regs);
 		    push_size *= TCG_TARGET_REG_BITS / 8;
-
 		    frame_size = push_size + TCG_STATIC_CALL_ARGS_SIZE +
 			CPU_TEMP_BUF_NLONGS * sizeof(long);
 		    frame_size = (frame_size + TCG_TARGET_STACK_ALIGN - 1) & //aligning
 			~(TCG_TARGET_STACK_ALIGN - 1);
 		    stack_addend = frame_size - push_size;
 		    tcg_set_frame(s, TCG_REG_CALL_STACK, TCG_STATIC_CALL_ARGS_SIZE,                  CPU_TEMP_BUF_NLONGS * sizeof(long));
-
 		    /* Save all callee saved registers.  */
 		    for (i = 0; i < ARRAY_SIZE(tcg_target_callee_save_regs); i++) { 
 			tcg_out_push(s, tcg_target_callee_save_regs[i]);    }
-
 		    tcg_out_addi(s, TCG_REG_ESP, -stack_addend);    tcg_out_mov(s, TCG_TYPE_PTR, TCG_AREG0, tcg_target_call_iarg_regs[0]);
-
 		    /* jmp *tb.  */
 		    tcg_out_modrm(s, OPC_GRP5, EXT5_JMPN_Ev, tcg_target_call_iarg_regs[1]);    /* TB epilogue */
 		    tb_ret_addr = s->code_ptr; 
 		    tcg_out_addi(s, TCG_REG_CALL_STACK, stack_addend); 
-
 		    for (i = ARRAY_SIZE(tcg_target_callee_save_regs) - 1; i >= 0; i--) { //sina: Poping back the register contents.
 			tcg_out_pop(s, tcg_target_callee_save_regs[i]);
 		    }
