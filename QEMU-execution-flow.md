@@ -44,7 +44,7 @@ A binary code block, or as mentioned in the QEMU code buffer is composed of thre
 **Figure 7.** Translation block
 
 After finishing execution, the control is transferred to the epilogue. The jump to the epilogue is inserted at the end of each block. End of a block is denoted by jump like instructions such as jump or call. The tcg instruction that denotes the jump to the epilogue is INDEX_op_exit_tb. Seeing this instruction, the interpreter inserts a jump to the epilogue as below:
-`
+
 tcg_out_op (…){
 ---
 switch(opc) {
@@ -54,4 +54,3 @@ case INDEX_op_exit_tb:
     break;
 ---
 }
-`
