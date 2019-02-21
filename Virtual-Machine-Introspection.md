@@ -11,6 +11,7 @@ DECAF collects information about new processes and modules and retrieve symbols 
 **Figure 10.** VMI flowchart
 
 The VMI functionality is implemented through the DECAF callback binary instrumentation support; the above logic is called through a call back mechanism. DECAF supports a systematic way of registering callback for an event that we explain in more detail in the next section. Using this callback mechanism, DECAF registers a callback for DECAF_TLB_EXEC_CB event that translates to TLB Execute Cache Miss. The registered callback for this event is block_end_cb function that implements the above logic. VMI callback registration traces back to the initialization calls of Qemu. Qemu calls DECAF_init that in turn calls VMI_init that will call the DECAF_register_callback function to register block_end_cb for DECAF_TLB_EXEC_CB event. The trace to the DECAF_register_callback is shown in Figure 11. During execution, for x86, cpu_x86_handle_mmu_fault function handles the DECAF_TLB_EXEC_CB event and that’s where DECAF checks and calls the registered callbacks.
+
 ![](../blob/master/docs/fig11.png?raw=true)
 
 **Figure 11.** VMI initialization
