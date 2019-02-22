@@ -3,7 +3,7 @@ QEMU allows binary instrumentation since it emulates the execution environment f
 
 The code translation gives us enough knowledge for selective instrumentation. For instance, say we are interested only in instrumenting a function before making a system call. To implement this, we can check the binary during the translation and embed our additional code once we observe a system call to the system call of our interest. Another example is instrumenting the code once a particular interrupt is issued; again, in the translation time we can selectively check this and insert our custom code once we observe such call in our binary.
 
-DECAF defines several callback types that allow selective instrumentation. Below show the callback types that DECAF supports:
+DECAF defines several callback types that allow selective instrumentation. Below shows the callback types that DECAF supports:
 
 		typedef enum {
 			DECAF_BLOCK_BEGIN_CB = 0,
