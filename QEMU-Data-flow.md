@@ -7,8 +7,8 @@ In this section, we talk about the central data structures that are used in the 
 ## Guest memory
 Every memory reference while executing guest code on the host is allocated from the guest memory data structure TCGContext. This data structure is a pool for TCGTemp data structure. In following sections, we talk about these two data structures.
 ## TCGContext
-The structure of this data structure and the memory layout for TCGContext is shown below. TCGContext saves the guest variables in TCGTemp objects. Guest variables include local, global and register variables. The first two are stored in the lower offsets and the local variables are stored in the higher offsets of the temps array. Initialization of the global variables including the registers happen in cpu_x86_init. Precisely, registers are allocated from the global pool in optimize_flags_init. We further elaborate on this in Registers allocation. Global variables of a program are initialized in the tcg_context_init function before we start the translation.  Henceforth, nb_globals in this function will be finalized.
-For local variables, QEMU allocates TCGTemp objects after the global variables per function. This means QEMU needs to set nb_temps to the nb_globals plus 1. For each translation nb_temps is initialized to nb_globals in cpu_gen_code, tcg_func_start.
+The structure of this data structure and the memory layout for TCGContext is shown below. TCGContext saves the guest variables in TCGTemp objects. Guest variables include global, register and local variables. The first two are stored in the lower offsets and the local variables are stored in the higher offsets of the temps array. Initialization of the global variables including the registers happen in cpu_x86_init. Precisely, registers are allocated from the global pool in optimize_flags_init. We further elaborate on this in Registers allocation. Global variables of a program are initialized in the tcg_context_init function before we start the translation.  Henceforth, nb_globals in this function will be finalized.
+For local variables, QEMU allocates TCGTemp objects after the global variables per function. This means QEMU sets nb_temps to the nb_globals plus 1. For each translation nb_temps, is initialized to nb_globals in cpu_gen_code, tcg_func_start.
 ![](../blob/master/docs/fig9.png?raw=true)
 
 **Figure 9.** Guest memory simulated by TCGContext
@@ -75,7 +75,7 @@ For local variables, QEMU allocates TCGTemp objects after the global variables p
 			};
 
 ## TCGTemp
-Variables or more precisely operands for an opcode are managed by Qemu in the tcg data structure TCGTemp; for any variable in the guest executable, a TCGTemp variable is allocated.  The allocation and initialization of this data structure is through either of these two functions:
+Variables or more precisely operands for an opcode are managed by Qemu in the TCGTemp data structure; for any variable in the guest executable, a TCGTemp variable is allocated.  The allocation and initialization of this data structure is through either of these two functions:
 * tcg_temp_new_internal
 * tcg_global_mem_new_internal
 The former is for the local variables i.e. stack variables and the latter is for the global memory variables. Below is the TCGTemp struct:
@@ -163,7 +163,7 @@ Below is the complete source code for the tcg_global_mem_new_internal function:
 		    return idx;
 		}
 
-Note that in TCGTemp, we store information about the type of variable (register, constant, or memory addtess) and the type of the variable. val_type of TCGTemp is initialized in tcg_reg_alloc_start; either TEMP_VAL_REG (fixed_reg 1 which is for temps) or TEMP_VAL_MEM (fixed_reg 0 which is for global mems). tcg_reg_alloc_start is called in tcg_gen_code_common which does the interpretation.
+Note that in TCGTemp, we store information about the type of variable (register, constant, or memory address) and the type of the variable. val_type of TCGTemp is initialized in tcg_reg_alloc_start; either TEMP_VAL_REG (fixed_reg 1 which is for temps) or TEMP_VAL_MEM (fixed_reg 0 which is for global mems). tcg_reg_alloc_start is called in tcg_gen_code_common which does the binary code generation.
 Below is the piece code for local variable allocation:
 
 		tcg_temp_new_internal(...){
@@ -182,17 +182,18 @@ Below is the piece code for local variable allocation:
 			    ts->name = NULL;
 			    s->nb_temps += 2; //sina: note that here is where we make the allocation official by increasing the nb_temps.}
 
-In summary, all the wrapper functions to allocate local memory go through the tcg_temp_new_internal. The logic is to first find an available allocation from tcg_ctx->temps and then return the index. Along the way, we also initilize the object for this variable which is of type TCGTemp.
+In summary, all the wrapper functions to allocate local memory go through the tcg_temp_new_internal. The logic is to first find an available allocated memory from tcg_ctx->temps and then return the index. Along the way, we also initializes the object for this variable which is of type TCGTemp.
 ## Opcodes and Operands container
 The opcodes container is in fact an array of integers. It is a global variable named gen_opc_ptr.
 The operands container is also an array of integers. It is a global variable named gen_opparam_ptr.
 ## Registers allocation
-In addition to the executable global variables, QEMU treats the registers as global variables as well. This means for every register reference in the guest executable, QEMU has a memory reference in the translated code. The TCGTemp references for registers are kept in the cpu_regs array. As stated previously, allocation of TCGTemp objects for registers is done in optimize_flags_init function during initialization phase. For an x86 register assignment, a call to tcg_global_mem_new_i64 such as below is issued at optimize_flags_init that will lead to tcg_global_mem_new_internal execution:
+In addition to the executable's global variables, QEMU treats the registers as global variables as well. This means for every register reference in the guest executable, QEMU has a memory reference in the translated code. The TCGTemp references to registers are in fact to the elements in the cpu_regs array. As stated previously, allocation of TCGTemp objects for registers is done in optimize_flags_init function during initialization phase. For an x86 register assignment, a call to tcg_global_mem_new_i64 such as below is issued at optimize_flags_init that will lead to tcg_global_mem_new_internal execution:
 
 `cpu_regs[R_EAX] = tcg_global_mem_new_i64(TCG_AREG0, offsetof(CPUState, regs[R_EAX]), "rax");`
 
-TCG_AREG0 will be assigned to mem_reg field of the TCGTemp. mem_offset of the data structure will be set to the address of the corresponding register in the CPUState.   This means for every architecture register, there is a fields in the CPUState object and the value of the guest registers at all times is kept there and only there. Such design has an advantage and a drawback. The advantage is that whenever there is an exception or interrupt, we do not need to save the guest status (the register values) because they are already stored in memory. The drawback, however, is that we will have a huge slowdown because for every operation we must load the register value from memory into the host register. 
-Deciding  about which host register to use for an operation happens in the interpretation time and based on the TCGTemp object for the operand. The register allocation process happens in tcg_reg_alloc function that is called by tcg_reg_alloc_op. The function is shown below:
+TCG_AREG0 will be assigned to mem_reg field of the TCGTemp. mem_offset of the data structure will be set to the address of the corresponding register in the CPUState. This means for every architecture register, there is a fields in the CPUState object and the value of the guest registers at all times is kept there and only there. Such design has an advantage and a drawback. The advantage is that whenever there is an exception or interrupt, we do not need to save the guest status (the register values) because they are already stored in memory. The drawback, however, is that we will have a huge slowdown because for every operation we have at least a memory reference which is the emulated register.
+ 
+Deciding  about which host register to use for an operation happens in the binary code generation time and based on the TCGTemp object for the operand. The register allocation process happens in tcg_reg_alloc function that is called by tcg_reg_alloc_op. The function is shown below:
 
 			/* Allocate a register belonging to reg1 & ~reg2 */
 		static int tcg_reg_alloc(TCGContext *s, TCGRegSet reg1, TCGRegSet reg2)
@@ -221,7 +222,7 @@ Deciding  about which host register to use for an operation happens in the inter
 		    tcg_abort();
 		}
 
-The whole purpose of this function is to return a register code to us that we can use for the operation e.g. MOV. It tells us which registers we can use based on the operation limitations, the reserved registers and the registers in use. The operations limitations are pre-determined for the architecture. The following trace pre-determines the limitation for each operation (opcode):
+The whole purpose of this function is to return a register code to Qemu that we can be used for the operation e.g. MOV. This function tells us which registers we can use based on the operation limitations, the reserved registers and the registers in use. The operations limitations are pre-determined for the architecture. The following trace pre-determines the limitation for each operation (opcode):
 
 		tcg_target_init -> 
 			tcg_add_target_add_op_defs -> 
@@ -245,13 +246,13 @@ Applying the first constraint is based on the reg1 & ~reg2. For instance, for th
 `s->reg_to_temp[reg] = arg`
 
 ## Example
-In order to better illustrate the data flow in the translation and interpretation process, we review an example. Let’s assume in the translation process, the assembler observes 0xca code. 
+In order to better illustrate the data flow in the translation and code generation process, we review an example. Let’s assume in the translation process, the assembler observes 0xca code. 
 ### Translation data flow
 For this code, disas_insn calls gen_op_addl_A0_im function:
 
 `tcg_gen_addi_tl(cpu_A0, cpu_A0, val)`
 
-Let’s see what the parameters are and how they flow through the translation and interpretation. cpu_A0 and cpu_A1 are global variables val is a constant. The allocation for cpu_A0, cpu_A0 happens before in gen_intermediate_code_internal in such a way:
+Let’s see what the parameters are and how they flow through the translation and code generation. cpu_A0 and cpu_A1 are global variables and val is a constant. The allocation for cpu_A0, cpu_A0 happens before, in gen_intermediate_code_internal, in this manner:
 
 		cpu_A0 = tcg_temp_new();
 		cpu_A1 = tcg_temp_new();
@@ -270,7 +271,7 @@ The tcg_gen_addi_tl function is defined as below:
 					}
 				}
 
-The first two arguments to tcg_gen_addi_i32 function are indeed CPU registers that are implemented as global (static in C++) variables. The last argument is a constant and as you see, a function for variable allocation is called. As you can see, the global variables are passed as they are. The constant is wrapped with tcg_const_i32 that within calls tcg_temp_new_internal. 
+The first two arguments to tcg_gen_addi_i32 function are indeed CPU registers that are implemented as global (static in C++) variables. The last argument is a constant and as you see, a function for variable allocation is called. The global variables are passed as they are. The constant is wrapped with tcg_const_i32 that within calls tcg_temp_new_internal. 
 tcg_gen_mov_i32 calls only tcg_gen_op3_i32(INDEX_op_add_i32, ret, arg1, arg2) which is a generic function and gets the operation (in this case INDEX_op_add_i32) and the operands. Now let’s look at the tcg_gen_op3_i32:
 
 		static inline void tcg_gen_op3_i32(TCGOpcode opc, TCGv_i32 arg1, TCGv_i32 arg2,
