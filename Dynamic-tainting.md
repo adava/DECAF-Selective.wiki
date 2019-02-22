@@ -127,5 +127,4 @@ Note that the keyboard source monitoring happens under two conditions. First, CO
 		}
 
 To recap, the taint status after reading a key is kept in the tempidx global variable. Note that this is in fact the taint status of the ax register since int 21 that is keyboard read copies the read character to ax.
-## Instruction logging
-The last functionality of DECAF is instruction logging. Instruction logging happens while translation and after placing a tcg instruction in the buffer. The function the performs the instruction logging is log_tcg_ir and it is called right after the return from disas_insn and before performing taint propagation insertion.
+
