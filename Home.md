@@ -8,5 +8,6 @@ Using taint analysis for system security is highly desired. Most of the time, an
 One of the key features of DECAF is dynamic taint analysis at the system level. DECAF can track information flow throughout the whole operating system. This allows tracking the propagation of information in system calls. To perform taint analysis, DECAF emulates the execution of an application on an emulated operating system. In this emulation mode, it tracks the information propagation throughout the system and allows precise taint analysis. Emulation is done via **QEMU**, a well-known emulation tool. DECAF, in fact, changes QEMU code to include taint analysis capability.
 
 In addition to the taint analysis, DECAF provides other functionalities. DECAF provides **Virtual Machine Introspection (VMI)** functionality. VMI provides fresh system information such as the active processes and kernel modules. Furthermore, DECAF provides a binary instrumentation platform with a great level flexibility. For instance, a user can direct DECAF to run a custom code at the beginning of a particular function. In addition, DECAF provides an instruction logging platform that allows a fine-grained tracing of the events in the system.
+
 In the rest of this document, we first talk about emulation. Afterwards we review QEMU architecture and design. Next, we explain how DECAF is integrated into QEMU.
 
