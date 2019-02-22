@@ -53,6 +53,6 @@ Many of the functionalities in DECAF are implemented using the callback mechanis
 
 `DECAF_Handle DECAF_register_callback( DECAF_callback_type_t cb_type, DECAF_callback_func_t cb_func, int *cb_cond)`
 
-In this section, we review two of these internal callbacks and their purpose:
+Two of these internal callbacks and their purpose are:
 * **Tainting related callbacks**: Two functions are registered to log the event of reading and writing to a tainted memory. These are read_taint_mem and write_taint_mem functions. read_taint_mem is called by helper_DECAF_invoke_mem_read_callback.
 * **Keystroke callbacks**: tracing_send_keystroke logs the input of a keystroke. This function is registered for DECAF_KEYSTROKE_CB. This function is called by DECAF_keystroke_place.
