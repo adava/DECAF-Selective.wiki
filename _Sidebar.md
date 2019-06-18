@@ -1,6 +1,6 @@
 ### HOWTO Wikis   
-[**History**](https://github.com/adava/DECAF-Selective/wiki/History)  
-[**Startup**](https://github.com/adava/DECAF-Selective/wiki/Startup)   
+[**History**](./History)  
+[**Startup**](./Startup)   
 [**Developing Plugins**](./Developing-Plugins)  
 [**Plugin Demo**](https://github.com/adava/DECAF-Selective/wiki/Binary-instrumentation)
 [**DECAF interfaces**](https://github.com/adava/DECAF-Selective/wiki/Binary-instrumentation)
