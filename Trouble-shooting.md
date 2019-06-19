@@ -1,8 +1,9 @@
+The following problems were observed while installing DECAF on some linux Ubuntu versions
 ### 1. missing zlib
 
         Sudo apt-get install zlib1g-dev
 
-### 2. Glib-2.0
+### 2. missing Glib-2.0
 
         sudo apt-get install libglib2.0-dev
 
