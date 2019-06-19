@@ -14,7 +14,7 @@
 *   **[QEMU](/adava/DECAF-Selective/wiki/QEMU)**
 *   **[QEMU Data flow](/adava/DECAF-Selective/wiki/QEMU-Data-flow)**
 *   **[QEMU execution flow](/adava/DECAF-Selective/wiki/QEMU-execution-flow)**
-*   **[Virtual Machine Introspection](/adava/DECAF-Selective/wiki/Virtual-Machine-Introspection)**
+*   **[VMI](/adava/DECAF-Selective/wiki/Virtual-Machine-Introspection)**
 *   **[Binary instrumentation](./Binary-instrumentation)**
 *   **[Dynamic tainting](./Dynamic-tainting)**
 *   **[Instruction logging](/adava/DECAF-Selective/wiki/Instruction-logging)**
