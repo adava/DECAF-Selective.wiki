@@ -50,7 +50,7 @@ To reduce runtime overhead, the instrumentation code is inserted into the transl
 6\. [Trouble shooting](./Trouble-shooting) 
 ====================
 
-7\. [DECAF Automation](./DroidScope-FAQ)
+7\. [DroidScope FAQ](./DroidScope-FAQ)
 ====================================================================================
 
 If you have any other questions,please post them on [github issues page](../issues) 
