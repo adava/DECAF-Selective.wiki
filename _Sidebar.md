@@ -6,3 +6,4 @@
 [**DECAF interfaces**](./DECAF-interfaces)  
 [**Trouble shooting**](./Trouble-shooting)  
 [**DroidScope FAQ**](./DroidScope-FAQ)  
+[**DECAF++**](./DECAF--plus-plus)
