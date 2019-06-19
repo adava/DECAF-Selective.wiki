@@ -9,7 +9,7 @@
 *   [**DroidScope FAQ**](./DroidScope-FAQ)
 ***
 ### Developer Manual
-*   **[Home](/adava/DECAF-Selective/wiki)**
+*   **[Intro](./DECAF-internals)**
 *   **[Emulation](./Emulation)**
 *   **[QEMU](/adava/DECAF-Selective/wiki/QEMU)**
 *   **[QEMU Data flow](/adava/DECAF-Selective/wiki/QEMU-Data-flow)**
