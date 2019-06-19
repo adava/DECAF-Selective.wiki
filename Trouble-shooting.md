@@ -1,4 +1,4 @@
-The following problems were observed while installing DECAF on some linux Ubuntu versions
+The following problems were observed while installing DECAF on some linux Ubuntu versions like Ubuntu 16.04
 ### 1. missing zlib
 
         Sudo apt-get install zlib1g-dev
