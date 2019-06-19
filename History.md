@@ -3,7 +3,7 @@
 1\. Introduction
 ================
 
-DECAF(Dynamic Executable Code Analysis Framework) is the successor to the binary analysis techniques developed for TEMU ( dynamic analysis component of [BitBlaze](http://bitblaze.cs.berkeley.edu/) ) as part of [Heng Yin](http://lcs.syr.edu/faculty/yin/)'s work on [BitBlaze](http://bitblaze.cs.berkeley.edu/) project headed up by [Dawn Song](http://www.cs.berkeley.edu/~dawnsong/). DECAF builds upon TEMU. We appreciate all that worked with us on that project.
+DECAF (Dynamic Executable Code Analysis Framework) is the successor to the binary analysis techniques developed for TEMU (dynamic analysis component of [BitBlaze](http://bitblaze.cs.berkeley.edu/) ) as part of [Heng Yin](http://lcs.syr.edu/faculty/yin/)'s work on [BitBlaze](http://bitblaze.cs.berkeley.edu/) project headed up by [Dawn Song](http://www.cs.berkeley.edu/~dawnsong/). DECAF builds upon TEMU. We appreciate all that worked with us on that project.
 
 ![](https://github.com/sycurelab/DECAF/raw/master/image/overall_of_decaf.png)
 **Fig 1 the overall architecture of DECAF**
