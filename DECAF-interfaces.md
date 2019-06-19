@@ -105,7 +105,7 @@ Currently, DECAF’s implementation of network callback is based on NE2000 netwo
 2 Utils
 -------
 
-> As you see in the [sample plugins](./decaf_plugins), you registered a **DECAF\_INSN\_BEGIN\_CB** callback, but what can you do in your handler **my\_insn\_begin\_callback** ? The utils interfaces is supposed to help you get more about guest os.You can find these definitions in **DECAF/shared/DECAF\_main.c/h** or **DECAF/shared/vmi.h/vmi\_c\_wrapper.h**. Now,We make a short table for these utils.
+> As you see in the [sample plugins](./Sample-plugins), you registered a **DECAF\_INSN\_BEGIN\_CB** callback, but what can you do in your handler **my\_insn\_begin\_callback** ? The utils interfaces is supposed to help you get more about guest os.You can find these definitions in **DECAF/shared/DECAF\_main.c/h** or **DECAF/shared/vmi.h/vmi\_c\_wrapper.h**. Now,We make a short table for these utils.
 
 1.  Utils for read/write memory from/to guest OS
 
