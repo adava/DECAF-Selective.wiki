@@ -67,9 +67,9 @@ Currently, DECAF’s implementation of network callback is based on NE2000 netwo
 > 
 > To register/unregister VMI callback types, you should use the following code:
 
-\`\`\` DECAF\_Handle VMI\_register\_callback(procmod\_callback\_type\_t cb\_type, procmod\_callback\_func\_t cb\_func, int \*cb\_cond );
+        DECAF\_Handle VMI\_register\_callback(procmod\_callback\_type\_t cb\_type, procmod\_callback\_func\_t cb\_func, int \*cb\_cond );
 
-int VMI\_unregister\_callback(procmod\_callback\_type\_t cb\_type, DECAF\_Handle handle); \`\`\`
+        int VMI\_unregister\_callback(procmod\_callback\_type\_t cb\_type, DECAF\_Handle handle); \`\`\`
 
 > To register/unregister other callback types, you should use the following code:
 
