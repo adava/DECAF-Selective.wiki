@@ -1,4 +1,4 @@
-### HOWTO Wikis   
+### HOWTO   
 *   [**Intro**](./Introduction)  
 *   [**Startup**](./Startup)   
 *   [**Developing Plugins**](./Developing-Plugins)  
