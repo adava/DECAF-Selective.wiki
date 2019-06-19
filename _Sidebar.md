@@ -4,5 +4,5 @@
 [**Developing Plugins**](./Developing-Plugins)  
 [**Sample plugins**](./Sample-plugins)  
 [**DECAF interfaces**](./DECAF-interfaces)  
-[**Trouble shooting**]./Trouble-shooting)  
+[**Trouble shooting**](./Trouble-shooting)  
 [**DroidScope FAQ**](./DroidScope-FAQ)  
