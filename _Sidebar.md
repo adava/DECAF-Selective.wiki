@@ -1,5 +1,5 @@
 ### HOWTO Wikis   
-[**History**](./History)  
+[**Intro**](./Introduction)  
 [**Startup**](./Startup)   
 [**Developing Plugins**](./Developing-Plugins)  
 [**Sample plugins**](./Sample-plugins)  
