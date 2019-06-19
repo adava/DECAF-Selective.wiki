@@ -53,4 +53,4 @@ To reduce runtime overhead, the instrumentation code is inserted into the transl
 7\. [DECAF Automation](./DroidScope-FAQ)
 ====================================================================================
 
-If you have any other questions,please post them on [github issues page] (../issues)
+If you have any other questions,please post them on [github issues page] (https://github.com/sycurelab/DECAF/issues)
