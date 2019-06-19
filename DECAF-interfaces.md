@@ -67,108 +67,124 @@ Currently, DECAF’s implementation of network callback is based on NE2000 netwo
 > 
 > To register/unregister VMI callback types, you should use the following code:
 
-        DECAF\_Handle VMI\_register\_callback(procmod\_callback\_type\_t cb\_type, procmod\_callback\_func\_t cb\_func, int \*cb\_cond );
+        DECAF_Handle VMI_register_callback(procmod_callback_type_t cb_type, procmod_callback_func_t cb_func, int *cb_cond );
 
-        int VMI\_unregister\_callback(procmod\_callback\_type\_t cb\_type, DECAF\_Handle handle); \`\`\`
+        int VMI_unregister_callback(procmod_callback_type_t cb_type, DECAF_Handle handle); 
 
 > To register/unregister other callback types, you should use the following code:
 
-\`\`\` DECAF\_Handle DECAF\_register\_callback( DECAF\_callback\_type\_t cb\_type, DECAF\_callback\_func\_t cb\_func, int \*cb\_cond );
+        DECAF_Handle DECAF_register_callback( DECAF_callback_type_t cb_type, DECAF_callback_func_t cb_func, int *cb_cond );
 
-int DECAF\_unregister\_callback(DECAF\_callback\_type\_t cb\_type, DECAF\_Handle handle);
+        int DECAF_unregister_callback(DECAF_callback_type_t cb_type, DECAF_Handle handle);
 
-\`\`\`
 
 > For block begin/end callback ,you can also use the following for a high performance.
 
-\`\`\` DECAF\_Handle DECAF\_registerOptimizedBlockBeginCallback( DECAF\_callback\_func\_t cb\_func, int \*cb\_cond, gva\_t addr, OCB\_t type);
+        DECAF_Handle DECAF_registerOptimizedBlockBeginCallback( DECAF_callback_func_t cb_func, int *cb_cond, gva_t addr, OCB_t type);
 
-DECAF\_Handle DECAF\_registerOptimizedBlockEndCallback( DECAF\_callback\_func\_t cb\_func, int \*cb\_cond, gva\_t from, gva\_t to);
+        DECAF_Handle DECAF_registerOptimizedBlockEndCallback( DECAF_callback_func_t cb_func, int *cb_cond, gva_t from, gva_t to);
 
-int DECAF\_unregisterOptimizedBlockBeginCallback(DECAF\_Handle handle);
+        int DECAF_unregisterOptimizedBlockBeginCallback(DECAF_Handle handle);
 
-int DECAF\_unregisterOptimizedBlockEndCallback(DECAF\_Handle handle);
+        int DECAF_unregisterOptimizedBlockEndCallback(DECAF_Handle handle);
 
-\`\`\`
 
 ### 1.3 API Hook interfaces
 
 > DECAF provides interfaces to hook any api in guest os. You can find the detailed description of these interfaces in **/DECAF/shared/hookapi.h**
 
-\`\`\` uintptr\_t hookapi\_hook\_function\_byname(const char \*mod,const char \*func,int is\_global,target\_ulong cr3,hook\_proc\_t fnhook,void \*opaque,uint32\_t sizeof\_opaque);
+        uintptr_t hookapi_hook_function_byname(const char *mod,const char *func,int is_global,target_ulong cr3,hook_proc_t fnhook,void *opaque,uint32_t sizeof_opaque);
 
-void hookapi\_remove\_hook(uintptr\_t handle);
+        void hookapi_remove_hook(uintptr_t handle);
 
-uintptr\_t hookapi\_hook\_return(target\_ulong pc,hook\_proc\_t fnhook, void \*opaque, uint32\_t sizeof\_opaque);
+        uintptr_t hookapi_hook_return(target_ulong pc,hook_proc_t fnhook, void *opaque, uint32_t sizeof_opaque);
 
-uintptr\_t hookapi\_hook\_function(int is\_global, target\_ulong pc, target\_ulong cr3, hook\_proc\_t fnhook, void \*opaque, uint32\_t sizeof\_opaque );
+        uintptr_t hookapi_hook_function(int is_global, target_ulong pc, target_ulong cr3, hook_proc_t fnhook, void *opaque, uint32_t sizeof_opaque );
 
-\`\`\`
 
 2 Utils
 -------
 
-> As you see in the [sample plugins](http://code.google.com/p/decaf-platform/wiki/decaf_plugins), you registered a **DECAF\_INSN\_BEGIN\_CB** callback, but what can you do in your handler **my\_insn\_begin\_callback** ? The utils interfaces is supposed to help you get more about guest os.You can find these definitions in **DECAF/shared/DECAF\_main.c/h** or **DECAF/shared/vmi.h/vmi\_c\_wrapper.h**. Now,We make a short table for these utils.
+> As you see in the [sample plugins](./decaf_plugins), you registered a **DECAF\_INSN\_BEGIN\_CB** callback, but what can you do in your handler **my\_insn\_begin\_callback** ? The utils interfaces is supposed to help you get more about guest os.You can find these definitions in **DECAF/shared/DECAF\_main.c/h** or **DECAF/shared/vmi.h/vmi\_c\_wrapper.h**. Now,We make a short table for these utils.
 
-1.  Utils for read/write memory from/to guest OS \`\`\` /\*given a virtual address of guest os, get the corresponded physical address _/ gpa\_t DECAF\_get\_phys\_addr(CPUState_ env, gva\_t addr);
+1.  Utils for read/write memory from/to guest OS
+
+        /*given a virtual address of guest os, get the corresponded physical address */
+        gpa_t DECAF_get_phys_addr(CPUState_ env, gva_t addr);
     
-    DECAF\_errno\_t DECAF\_memory\_rw(CPUState\* env, uint32\_t addr, void \*buf, int len,int is\_write);
+        DECAF_errno_t DECAF_memory_rw(CPUState* env, uint32_t addr, void *buf, int len,int is_write);
     
-    DECAF\_errno\_t DECAF\_memory\_rw\_with\_cr3(CPUState\* env, target\_ulong cr3,gva\_t addr, void \*buf, int len, int is\_write);
+        DECAF_errno_t DECAF_memory_rw_with_cr3(CPUState* env, target_ulong cr3,gva_t addr, void *buf, int len, int is_write);
     
-    DECAF\_errno\_t DECAF\_read\_mem(CPUState\* env, gva\_t vaddr, int len, void \*buf);
+        DECAF_errno_t DECAF_read_mem(CPUState* env, gva_t vaddr, int len, void *buf);
     
-    DECAF\_errno\_t DECAF\_write\_mem(CPUState\* env, gva\_t vaddr, int len, void \*buf);
+        DECAF_errno_t DECAF_write_mem(CPUState* env, gva_t vaddr, int len, void *buf);
     
-    DECAF\_errno\_t DECAF\_read\_mem\_with\_cr3(CPUState\* env, target\_ulong cr3,gva\_t vaddr, int len, void \*buf);
+        DECAF_errno_t DECAF_read_mem_with_cr3(CPUState* env, target_ulong cr3,gva_t vaddr, int len, void *buf);
     
-    DECAF\_errno\_t DECAF\_write\_mem\_with\_cr3(CPUState\* env, target\_ulong cr3,gva\_t vaddr, int len, void \*buf);
+        DECAF_errno_t DECAF_write_mem_with_cr3(CPUState* env, target_ulong cr3,gva_t vaddr, int len, void *buf);
     
-    DECAF\_get\_page\_access(CPUState\* env, gva\_t addr);
+        DECAF_get_page_access(CPUState* env, gva_t addr);
     
 
-\`\`\` 1. Utils for get OS-level semantics VMI component is implemented using c++. You can use the c++ interfaces from vmi.h in your plugin if you can handle c/c++ mix programming well. Also you can use the exported c interfaces defined in vmi\_c\_wrapper.h.
+2. Utils for get OS-level semantics VMI component is implemented using c++. You can use the c++ interfaces from vmi.h in your plugin if you can handle c/c++ mix programming well. Also you can use the exported c interfaces defined in vmi\_c\_wrapper.h.
 
-**c++ interfaces** \`\`\`
+**c++ interfaces**
 
-module \* VMI\_find\_module\_by\_pc(target\_ulong pc, target\_ulong pgd, target\_ulong \*base);
+        module *VMI_find_module_by_pc(target_ulong pc, target_ulong pgd, target_ulong *base);
 
-module \* VMI\_find\_module\_by\_name(const char \*name, target\_ulong pgd, target\_ulong \*base);
+        module *VMI_find_module_by_name(const char *name, target_ulong pgd, target_ulong *base);
 
-module \* VMI\_find\_module\_by\_base(target\_ulong pgd, uint32\_t base);
+        module *VMI_find_module_by_base(target_ulong pgd, uint32_t base);
 
-process \* VMI\_find\_process\_by\_pid(uint32\_t pid);
+        process *VMI_find_process_by_pid(uint32_t pid);
 
-process \* VMI\_find\_process\_by\_pgd(uint32\_t pgd);
+        process *VMI_find_process_by_pgd(uint32_t pgd);
 
-process\* VMI\_find\_process\_by\_name(char \*name); \`\`\`
+        process *VMI_find_process_by_name(char *name); 
 
 **c interfaces**
 
-\`\`\`
+        /// @ingroup semantics
+        /// locate the module that a given instruction belongs to 
+        /// @param eip virtual address of a given instruction 
+        /// @param cr3 memory space id: physical address of page table 
+        /// @param proc process name (output argument) 
+        /// @param tm return tmodinfo\_t structure extern int VMI_locate_module_c(gva_t eip, gva_t cr3, char proc[],tmodinfo_t *tm);
 
-/// @ingroup semantics /// locate the module that a given instruction belongs to /// @param eip virtual address of a given instruction /// @param cr3 memory space id: physical address of page table /// @param proc process name (output argument) /// @param tm return tmodinfo\_t structure extern int VMI\_locate\_module\_c(gva\_t eip, gva\_t cr3, char proc\[\],tmodinfo\_t \*tm);
+        //extern int checkcr3(uint32_t cr3, uint32_t eip, uint32_t tracepid, char *name, // int len, uint32_t * offset);
 
-//extern int checkcr3(uint32\_t cr3, uint32\_t eip, uint32\_t tracepid, char \*name, // int len, uint32\_t \* offset);
+        extern int VMI_locate_module_byname_c(const char *name, uint32_t pid,tmodinfo_t * tm);
 
-extern int VMI\_locate\_module\_byname\_c(const char \*name, uint32\_t pid,tmodinfo\_t \* tm);
+        extern int VMI_find_cr3_by_pid_c(uint32_t pid);
 
-extern int VMI\_find\_cr3\_by\_pid\_c(uint32\_t pid);
+        extern int VMI_find_pid_by_cr3_c(uint32_t cr3);
 
-extern int VMI\_find\_pid\_by\_cr3\_c(uint32\_t cr3);
+        extern int VMI_find_pid_by_name_c(char* proc_name);
 
-extern int VMI\_find\_pid\_by\_name\_c(char\* proc\_name);
+        /// @ingroup semantics 
+        /// find process given a memory space id 
+        /// @param cr3 memory space id: physical address of page table 
+        /// @param proc process name (output argument) 
+        /// @param pid process pid (output argument) 
+        /// @return number of modules in this process
+        extern int VMI_find_process_by_cr3_c(uint32_t cr3, char proc_name[], size_t len, uint32_t _pid); /* find process name and CR3 using the PID as search key */
+        extern int VMI_find_process_by_pid_c(uint32_t pid, char proc_name[], size_t len, uint32_t *cr3);
 
-/// @ingroup semantics /// find process given a memory space id /// @param cr3 memory space id: physical address of page table /// @param proc process name (output argument) /// @param pid process pid (output argument) /// @return number of modules in this process extern int VMI\_find\_process\_by\_cr3\_c(uint32\_t cr3, char proc\_name\[\], size\_t len, uint32\_t _pid); /_ find process name and CR3 using the PID as search key \*/ extern int VMI\_find\_process\_by\_pid\_c(uint32\_t pid, char proc\_name\[\], size\_t len, uint32\_t \*cr3);
+        extern int VMI_get_proc_modules_c(uint32_t pid, uint32_t mod_no, tmodinfo_t *buf);
 
-extern int VMI\_get\_proc\_modules\_c(uint32\_t pid, uint32\_t mod\_no, tmodinfo\_t \*buf);
+        extern int VMI_get_all_processes_count_c(void); /* Create array with info about all processes running in system */
+        extern int VMI_find_all_processes_info_c(size_t num_proc, procinfo_t *arr);
 
-extern int VMI\_get\_all\_processes\_count\_c(void); /\* Create array with info about all processes running in system \*/ extern int VMI\_find\_all\_processes\_info\_c(size\_t num\_proc, procinfo\_t \*arr);
+        //Aravind - added to get the number of loaded modules for the process. This is needed to create the memory required by get_proc_modules
+        extern int VMI_get_loaded_modules_count_c(uint32_t pid);
+        //end - Aravind
 
-//Aravind - added to get the number of loaded modules for the process. This is needed to create the memory required by get\_proc\_modules extern int VMI\_get\_loaded\_modules\_count\_c(uint32\_t pid); //end - Aravind
+        /// @ingroup semantics
+        /// @return the current thread id. If for some reason, this operation
+        /// is not successful, the return value is set to -1.
+        /// This function only works in Windows XP for Now.
+        extern int VMI_get_current_tid_c(CPUState* env);
 
-/// @ingroup semantics /// @return the current thread id. If for some reason, this operation /// is not successful, the return value is set to -1. /// This function only works in Windows XP for Now. extern int VMI\_get\_current\_tid\_c(CPUState\* env);
-
-//0 unknown 1 windows 2 linux extern int VMI\_get\_guest\_version\_c(void);
-
-\`\`\`
+        //0 unknown 1 windows 2 linux
+        extern int VMI_get_guest_version_c(void);
