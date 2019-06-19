@@ -5,8 +5,7 @@
 
 DECAF(Dynamic Executable Code Analysis Framework) is the successor to the binary analysis techniques developed for TEMU ( dynamic analysis component of [BitBlaze](http://bitblaze.cs.berkeley.edu/) ) as part of [Heng Yin](http://lcs.syr.edu/faculty/yin/)'s work on [BitBlaze](http://bitblaze.cs.berkeley.edu/) project headed up by [Dawn Song](http://www.cs.berkeley.edu/~dawnsong/). DECAF builds upon TEMU. We appreciate all that worked with us on that project.
 
-![![](http://sycurelab.ecs.syr.edu/image/overall_decaf.jpg)\]([http://sycurelab.ecs.syr.edu/image/overall\_decaf.jpg](http://sycurelab.ecs.syr.edu/image/overall_decaf.jpg))
-
+![](https://github.com/sycurelab/DECAF/raw/master/image/overall_of_decaf.png)
 **Fig 1 the overall architecture of DECAF**
 
 Fig 1 illustrates the overall architecture of DECAF. DECAF is a platform-agnostic whole-system dynamic binary analysis framework. It provides the following key features.
@@ -36,22 +35,22 @@ Dynamic instrumentation management
 
 To reduce runtime overhead, the instrumentation code is inserted into the translated code only when necessary. For example, when a plugin registers a function hook at a function’s entry point, the instrumentation code for this hook is only placed at the function entry point. When the plugin unregisters this function hook, the instrumentation code will also be removed from the translated code accordingly. To ease the development of plugins, the management of dynamic code instrumentation is completely taken care of in the framework, and thus invisible to the plugins.
 
-2\. [Startup](http://code.google.com/p/decaf-platform/wiki/build_conf)
+2\. [Startup](./Startup)
 ======================================================================
 
-3\. [Tutorials](https://code.google.com/p/decaf-platform/wiki/decaf_plugins)
+3\. [Tutorials](./decaf_plugins)
 ============================================================================
 
-4\. [Plugin Demo](https://code.google.com/p/decaf-platform/wiki/plugin_sample)
+4\. [Plugin Demo](./plugin_sample)
 ==============================================================================
 
-5\. [DECAF interfaces](https://code.google.com/p/decaf-platform/wiki/decaf_interfaces)
+5\. [DECAF interfaces](./decaf_interfaces)
 ======================================================================================
 
-6\. Trouble shooting
+6\. [Trouble shooting](./Trouble-shooting) 
 ====================
 
-7\. [DECAF Automation](http://code.google.com/p/decaf-platform/wiki/DecafAutomation)
+7\. [DECAF Automation](./DroidScope-FAQ)
 ====================================================================================
 
-If you have any other questions,please post them on [Forum](http://groups.google.com/group/decaf-platform-discuss)
+If you have any other questions,please post them on [github issues page] (../issues)
